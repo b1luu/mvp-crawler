@@ -7,7 +7,7 @@ import time
 class Crawler:
     def __init__(self, start_url):
         self.start_url = start_url.rstrip("/")
-        self.to_visit = deque([self.start_url])
+        self.to_visit = deque([(self.start_url, 0)])
         self.seen = set()
         
     def fetch(self, url):
@@ -28,21 +28,23 @@ class Crawler:
                 links.append(href)
         return links
     
-    def crawl(self, max_pages = 10):
+    def crawl(self, max_pages = 10, max_depth = 2):
         while self.to_visit and len(self.seen) < max_pages:
-            url = self.to_visit.popleft()
+            url, curr_depth = self.to_visit.popleft()
             if url in self.seen:
                 continue
             self.seen.add(url)
-            print("Visiting", url)
+            print("Visiting", url, "depth", curr_depth)
             html = self.fetch(url)
             time.sleep(0.5)
+            if curr_depth >= max_depth:
+                continue
             for link in self.extract_links(html):
                 full_url = urljoin(url, link)
                 full_url = urldefrag(full_url).url.rstrip("/")
                 if urlparse(full_url).netloc == urlparse(self.start_url).netloc and full_url not in self.seen:
-                    self.to_visit.append(full_url)
-            
+                    self.to_visit.append((full_url, curr_depth + 1))
+
         
 crawler = Crawler("https://mosa-tea.com")
 
