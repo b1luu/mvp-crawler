@@ -2,6 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin, urldefrag, urlparse
 from collections import deque
+import time 
 
 class Crawler:
     def __init__(self, start_url):
@@ -11,7 +12,7 @@ class Crawler:
         
     def fetch(self, url):
         try:
-            response = requests.get(url, timeout = 10)
+            response = requests.get(url, headers={"User-Agent": "mini-crawler (learning project)"}, timeout=10)
             response.raise_for_status()
             return response.text
         except requests.RequestException as e: 
@@ -34,8 +35,8 @@ class Crawler:
                 continue
             self.seen.add(url)
             print("Visiting", url)
-            
             html = self.fetch(url)
+            time.sleep(0.5)
             for link in self.extract_links(html):
                 full_url = urljoin(url, link)
                 full_url = urldefrag(full_url).url.rstrip("/")
