@@ -10,8 +10,13 @@ class Crawler:
         self.seen = set()
         
     def fetch(self, url):
-        response = requests.get(url)
-        return response.text
+        try:
+            response = requests.get(url, timeout = 10)
+            response.raise_for_status()
+            return response.text
+        except requests.RequestException as e: 
+            print("Failed: ", url, e)
+            return ""
     
     def extract_links(self, html):
         soup = BeautifulSoup(html, "html.parser")
