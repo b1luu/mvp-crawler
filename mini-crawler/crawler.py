@@ -1,6 +1,6 @@
 import requests 
 from bs4 import BeautifulSoup
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urldefrag, urlparse
 
 class Crawler:
     def __init__(self, start_url):
@@ -32,12 +32,11 @@ class Crawler:
             html = self.fetch(url)
             for link in self.extract_links(html):
                 full_url = urljoin(url, link)
-                if full_url not in self.seen:
+                full_url = urldefrag(full_url).url
+                if urlparse(full_url).netloc == urlparse(self.start_url).netloc and full_url not in self.seen:
                     self.to_visit.append(full_url)
             
         
 crawler = Crawler("https://mosa-tea.com")
 crawler.crawl()
-        
-        
         
