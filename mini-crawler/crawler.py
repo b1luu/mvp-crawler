@@ -2,7 +2,10 @@ import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin, urldefrag, urlparse
 from collections import deque
+from urllib.robotparser import RobotFileParser 
 import time 
+
+USER_AGENT = "mini-crawler (learning project)"
 
 class Crawler:
     def __init__(self, start_url):
@@ -10,9 +13,20 @@ class Crawler:
         self.to_visit = deque([(self.start_url, 0)])
         self.seen = set()
         
+        # NEW: download and read this site's robots.txt once, up front
+        self.robots = RobotFileParser()
+        self.robots.set_url(self.start_url + "/robots.txt")
+        try:
+            self.robots.read()
+        except Exception as e:
+            print("Couldn't read robots.txt:", e)
+
+    def allowed(self, url):
+        return self.robots.can_fetch(USER_AGENT, url)
+    
     def fetch(self, url):
         try:
-            response = requests.get(url, headers={"User-Agent": "mini-crawler (learning project)"}, timeout=10)
+            response = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=10)
             response.raise_for_status()
             return response.text
         except requests.RequestException as e: 
@@ -33,6 +47,9 @@ class Crawler:
             url, curr_depth = self.to_visit.popleft()
             if url in self.seen:
                 continue
+            if not self.allowed(url): 
+                print("Blocked by robots.txt:", url)
+                continue
             self.seen.add(url)
             print("Visiting", url, "depth", curr_depth)
             html = self.fetch(url)
@@ -47,5 +64,4 @@ class Crawler:
 
         
 crawler = Crawler("https://mosa-tea.com")
-
-crawler.crawl()
+print(crawler.allowed("https://mosa-tea.com"))
