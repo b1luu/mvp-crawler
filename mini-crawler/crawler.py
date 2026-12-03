@@ -14,8 +14,11 @@ class Crawler:
         self.seen = set()
         
         # NEW: download and read this site's robots.txt once, up front
+        parsed = urlparse(self.start_url)
+        self.netloc = parsed.netloc 
+        robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
         self.robots = RobotFileParser()
-        self.robots.set_url(self.start_url + "/robots.txt")
+        self.robots.set_url(robots_url)
         try:
             self.robots.read()
         except Exception as e:
@@ -59,7 +62,7 @@ class Crawler:
             for link in self.extract_links(html):
                 full_url = urljoin(url, link)
                 full_url = urldefrag(full_url).url.rstrip("/")
-                if urlparse(full_url).netloc == urlparse(self.start_url).netloc and full_url not in self.seen:
+                if urlparse(full_url).netloc == self.netloc and full_url not in self.seen:
                     self.to_visit.append((full_url, curr_depth + 1))
 
         
