@@ -13,7 +13,6 @@ class Crawler:
         self.to_visit = deque([(self.start_url, 0)])
         self.seen = set()
         
-        # NEW: download and read this site's robots.txt once, up front
         parsed = urlparse(self.start_url)
         self.netloc = parsed.netloc 
         robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
