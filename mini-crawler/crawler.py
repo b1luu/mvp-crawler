@@ -64,6 +64,7 @@ class Crawler:
                 if urlparse(full_url).netloc == self.netloc and full_url not in self.seen:
                     self.to_visit.append((full_url, curr_depth + 1))
 
-        
-crawler = Crawler("https://mosa-tea.com")
-print(crawler.allowed("https://mosa-tea.com"))
+if __name__ == "__main__":   
+    crawler = Crawler("https://mosa-tea.com")
+    crawler.crawl(max_pages=10, max_depth=2)
+    
