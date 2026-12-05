@@ -30,6 +30,10 @@ class Crawler:
         try:
             response = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=10)
             response.raise_for_status()
+            content_type = response.headers.get("Content-Type", "")
+            if "text/html" not in content_type.lower():
+                print("Skipping non-HTML", url, content_type)
+                return ""
             return response.text
         except requests.RequestException as e: 
             print("Failed: ", url, e)
