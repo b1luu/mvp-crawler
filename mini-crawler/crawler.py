@@ -12,7 +12,8 @@ class Crawler:
         self.start_url = start_url.rstrip("/")
         self.to_visit = deque([(self.start_url, 0)])
         self.seen = set()
-        
+        self.queued = {self.start_url}
+
         parsed = urlparse(self.start_url)
         self.netloc = parsed.netloc 
         robots_url = f"{parsed.scheme}://{parsed.netloc}/robots.txt"
@@ -65,7 +66,8 @@ class Crawler:
             for link in self.extract_links(html):
                 full_url = urljoin(url, link)
                 full_url = urldefrag(full_url).url.rstrip("/")
-                if urlparse(full_url).netloc == self.netloc and full_url not in self.seen:
+                if urlparse(full_url).netloc == self.netloc and full_url not in self.queued:
+                    self.queued.add(full_url)
                     self.to_visit.append((full_url, curr_depth + 1))
 
 if __name__ == "__main__":   
