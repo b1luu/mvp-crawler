@@ -29,8 +29,7 @@ def fake_get(url, headers=None, timeout=None):
     return FakeResponse()
 
 crawler_module.requests.get = fake_get
-
-# TODO: call crawler.fetch("https://example.com/menu.pdf")
-# and assert that the result is ""
+call = crawler.fetch("https://example.com/menu.pdf")
+assert call == ""
 
 print("All basic tests passed!")
