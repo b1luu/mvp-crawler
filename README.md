@@ -5,6 +5,6 @@ simple web crawler implementation in python
 run:
 ```
 cd mini-crawler 
-pip install requirements.txt
+pip install -r requirements.txt
 python3 crawler.py
 ```
