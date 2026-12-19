@@ -23,7 +23,11 @@ class Crawler:
             self.robots.read()
         except Exception as e:
             print("Couldn't read robots.txt:", e)
-
+        robots_crawl_delay = self.robots.crawl_delay(USER_AGENT)
+        if robots_crawl_delay is None:
+            robots_crawl_delay = 0.5
+        self.crawl_delay = max(robots_crawl_delay, 0.5)
+        
     def allowed(self, url):
         return self.robots.can_fetch(USER_AGENT, url)
     
@@ -60,10 +64,7 @@ class Crawler:
             self.seen.add(url)
             print("Visiting", url, "depth", curr_depth)
             html = self.fetch(url)
-            robots_crawl_delay = self.robots.crawl_delay(USER_AGENT)
-            if robots_crawl_delay is None:
-                robots_crawl_delay = 0.5
-            time.sleep(max(robots_crawl_delay, 0.5))
+            time.sleep(self.crawl_delay)
             if curr_depth >= max_depth:
                 continue
             for link in self.extract_links(html):
