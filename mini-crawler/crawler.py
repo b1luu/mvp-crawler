@@ -60,7 +60,10 @@ class Crawler:
             self.seen.add(url)
             print("Visiting", url, "depth", curr_depth)
             html = self.fetch(url)
-            time.sleep(0.5)
+            robots_crawl_delay = self.robots.crawl_delay(USER_AGENT)
+            if robots_crawl_delay is None:
+                robots_crawl_delay = 0.5
+            time.sleep(max(robots_crawl_delay, 0.5))
             if curr_depth >= max_depth:
                 continue
             for link in self.extract_links(html):
