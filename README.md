@@ -2,10 +2,9 @@
 
 simple web crawler implementation in python 
 
-how to use:
-
+run:
 ```
-go to mini-crawler folder
-install requirements.txt
-run python3 crawler.py
+cd mini-crawler 
+pip install requirements.txt
+python3 crawler.py
 ```
