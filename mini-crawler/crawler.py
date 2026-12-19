@@ -3,9 +3,12 @@ from bs4 import BeautifulSoup
 from urllib.parse import urljoin, urldefrag, urlparse
 from collections import deque
 from urllib.robotparser import RobotFileParser 
+import sys
 import time 
 
 USER_AGENT = "mini-crawler (learning project)"
+DEFAULT_START_URL = "https://mosa-tea.com"
+USAGE = "Usage: python3 crawler.py https://example.com"
 
 class Crawler:
     def __init__(self, start_url):
@@ -74,7 +77,18 @@ class Crawler:
                     self.queued.add(full_url)
                     self.to_visit.append((full_url, curr_depth + 1))
 
-if __name__ == "__main__":   
-    crawler = Crawler("https://mosa-tea.com")
+def parse_start_url(argv):
+    if len(argv) > 2:
+        print(USAGE)
+        sys.exit(1)
+    raw = argv[1] if len(argv) == 2 else DEFAULT_START_URL
+    parsed = urlparse(raw)
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        print(USAGE)
+        sys.exit(1)
+    return raw
+
+if __name__ == "__main__":
+    crawler = Crawler(parse_start_url(sys.argv))
     crawler.crawl(max_pages=10, max_depth=2)
     
